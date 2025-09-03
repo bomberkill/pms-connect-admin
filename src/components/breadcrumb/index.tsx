@@ -12,7 +12,7 @@ export const Breadcrumb = () => {
             {breadcrumb.href ? (
               <Link to={breadcrumb.href}>{breadcrumb.label}</Link>
             ) : (
-              <span>{breadcrumb.label}</span>
+              <span className="text-2xl font-semibold tracking-tight">{breadcrumb.label}</span>
             )}
           </li>
         );

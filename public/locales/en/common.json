@@ -1,0 +1,13 @@
+{
+  "appName": "PMS Connect Dashboard",
+  "buttons": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "validation": {
+    "required": "{{field}} is required",
+    "email": "Invalid email format",
+    "minLength": "{{field}} must be at least {{count}} characters"
+  }
+}

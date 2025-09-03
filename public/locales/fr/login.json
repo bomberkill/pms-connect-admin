@@ -1,0 +1,27 @@
+{
+  "pageTitle": "Connexion",
+  "formTitle": "Connectez-vous à votre compte",
+  "description": "Entrez votre email ci-dessous pour vous connecter à votre compte.",
+  "emailLabel": "Email",
+  "emailPlaceholder": "email@example.com",
+  "passwordLabel": "Mot de passe",
+  "passwordPlaceholder": "••••••••",
+  "forgotPassword": "Mot de passe oublié ?",
+  "submitButton": "Se connecter",
+  "submitButtonLoading": "Connexion en cours...",
+  "signUpPrompt": "Vous n'avez pas de compte ?",
+  "signUpLink": "S'inscrire",
+  "notification": {
+    "loginSuccessTitle": "Connexion réussie !",
+    "loginSuccessDescription": "Bienvenue ! Redirection en cours...",
+    "loginFailedTitle": "Échec de la connexion",
+    "loginFailedDescription": "Veuillez vérifier vos identifiants et réessayer.",
+    "genericError": "Une erreur inattendue s'est produite. Veuillez réessayer."
+  },
+  "validation": {
+    "emailRequired": "L'email est requis",
+    "emailInvalid": "Format d'email invalide",
+    "passwordRequired": "Le mot de passe est requis",
+    "passwordMinLength": "Le mot de passe doit contenir au moins 8 caractères"
+  }
+}

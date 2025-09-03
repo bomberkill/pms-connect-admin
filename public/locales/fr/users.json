@@ -1,0 +1,70 @@
+{
+  "list": {
+    "error": "Une erreur est survenue !",
+    "loading": "Chargement…",
+    "pageTitle": "Utilisateurs"
+  },
+  "client": {
+    "createUser": "Créer un utilisateur",
+    "table": {
+      "name": "Nom",
+      "email": "Email",
+      "status": "Statut",
+      "userType": "Type d'utilisateur",
+      "actions": "Actions"
+    }
+  },
+  "show": {
+    "title": "Détails de l'utilisateur",
+    "noUser": "Aucun utilisateur trouvé",
+    "errorUpdate": "Erreur lors de la mise à jour du statut",
+    "updateStatus": "Mettre à jour le statut",
+    "updateStatusTitle": "Mettre à jour le statut du compte",
+    "selectStatus": "Sélectionner un statut",
+    "details": {
+      "speciality": "Spécialité",
+      "professionalTitle": "Titre professionnel",
+      "entityType": "Type d'entité",
+      "website": "Site web",
+      "location": "Localisation",
+      "createdAt": "Créé le",
+      "lastLogin": "Dernière connexion",
+      "never": "Jamais"
+    },
+    "accreditations": {
+      "title": "Accréditations professionnelles",
+      "view": "Afficher",
+      "completeInfo": "Compléter les informations",
+      "noDocument": "Aucun document téléversé",
+      "document": "Document"
+    },
+    "status": {
+      "ACTIVE": "Actif",
+      "PENDING": "En attente",
+      "SUSPENDED": "Suspendu",
+      "INACTIVE": "Inactif"
+    }
+  },
+  "accreditationDialog": {
+    "title": "Compléter les informations",
+    "description": "Mettez à jour les détails de l'accréditation professionnelle.",
+    "type": "Type",
+    "referenceNumber": "N° de référence",
+    "issuingAuthority": "Autorité",
+    "issueDate": "Date d'émission",
+    "expirationDate": "Date d'expiration",
+    "chooseDate": "Choisir une date",
+    "notifications": {
+      "success": "Accréditation mise à jour avec succès !",
+      "error": "Échec de la mise à jour de l'accréditation."
+    },
+    "validation": {
+      "typeRequired": "Le type d'accréditation est requis.",
+      "issueDateRequired": "La date d'émission est requise.",
+      "issueDateInvalid": "La date d'émission doit être une date valide.",
+      "expirationDateRequired": "La date d'expiration est requise.",
+      "expirationDateInvalid": "La date d'expiration doit être une date valide.",
+      "expirationDateMin": "La date d'expiration doit être après la date d'émission."
+    }
+  }
+}

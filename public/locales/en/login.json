@@ -1,0 +1,27 @@
+{
+  "pageTitle": "Login",
+  "formTitle": "Login to your account",
+  "description": "Enter your email below to login to your account.",
+  "emailLabel": "Email",
+  "emailPlaceholder": "email@example.com",
+  "passwordLabel": "Password",
+  "passwordPlaceholder": "••••••••",
+  "forgotPassword": "Forgot your password?",
+  "submitButton": "Login",
+  "submitButtonLoading": "Logging in...",
+  "signUpPrompt": "Don't have an account?",
+  "signUpLink": "Sign up",
+  "notification": {
+    "loginSuccessTitle": "Login Successful!",
+    "loginSuccessDescription": "Welcome back! Redirecting...",
+    "loginFailedTitle": "Login Failed",
+    "loginFailedDescription": "Please check your credentials and try again.",
+    "genericError": "An unexpected error occurred. Please try again."
+  },
+  "validation": {
+    "emailRequired": "Email is required",
+    "emailInvalid": "Invalid email format",
+    "passwordRequired": "Password is required",
+    "passwordMinLength": "Password must be at least 8 characters"
+  }
+}

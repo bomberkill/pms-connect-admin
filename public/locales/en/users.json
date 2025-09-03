@@ -1,0 +1,70 @@
+{
+  "list": {
+    "error": "Something went wrong!",
+    "loading": "Loading…",
+    "pageTitle": "Users"
+  },
+  "client": {
+    "createUser": "Create User",
+    "table": {
+      "name": "Name",
+      "email": "Email",
+      "status": "Status",
+      "userType": "User Type",
+      "actions": "Actions"
+    }
+  },
+  "show": {
+    "title": "User Details",
+    "noUser": "No user found",
+    "errorUpdate": "Error updating status",
+    "updateStatus": "Update Status",
+    "updateStatusTitle": "Update Account Status",
+    "selectStatus": "Select status",
+    "details": {
+      "speciality": "Speciality",
+      "professionalTitle": "Professional Title",
+      "entityType": "Entity Type",
+      "website": "Website",
+      "location": "Location",
+      "createdAt": "Created At",
+      "lastLogin": "Last Login",
+      "never": "Never"
+    },
+    "accreditations": {
+      "title": "Professional Accreditations",
+      "view": "View",
+      "completeInfo": "Complete information",
+      "noDocument": "No document uploaded",
+      "document": "Document"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "PENDING": "Pending",
+      "SUSPENDED": "Suspended",
+      "INACTIVE": "Inactive"
+    }
+  },
+  "accreditationDialog": {
+    "title": "Complete information",
+    "description": "Update the professional accreditation details.",
+    "type": "Type",
+    "referenceNumber": "Reference N°",
+    "issuingAuthority": "Authority",
+    "issueDate": "Issue Date",
+    "expirationDate": "Expiration Date",
+    "chooseDate": "Choose a date",
+    "notifications": {
+      "success": "Accreditation updated successfully!",
+      "error": "Failed to update accreditation."
+    },
+    "validation": {
+      "typeRequired": "Accreditation type is required.",
+      "issueDateRequired": "Issue date is required.",
+      "issueDateInvalid": "Issue date must be a valid date.",
+      "expirationDateRequired": "Expiration date is required.",
+      "expirationDateInvalid": "Expiration date must be a valid date.",
+      "expirationDateMin": "Expiration date must be after the issue date."
+    }
+  }
+}

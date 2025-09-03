@@ -1,0 +1,13 @@
+{
+  "appName": "PMS Connect Tableau de Bord",
+  "buttons": {
+    "loading": "Chargement...",
+    "save": "Sauvegarder",
+    "cancel": "Annuler"
+  },
+  "validation": {
+    "required": "{{field}} est requis",
+    "email": "Format d'email invalide",
+    "minLength": "{{field}} doit contenir au moins {{count}} caractères"
+  }
+}
