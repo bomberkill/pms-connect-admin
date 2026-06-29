@@ -1,6 +1,6 @@
 import { HttpError, useList, useTranslation } from "@refinedev/core";
 import { Suspense } from "react";
-import { User } from "../types";
+import { User } from "@/types/User";
 import UsersPageClient from "@/components/UsersPageClient";
 
 export const UserListPage: React.FC = () => {

@@ -1,6 +1,6 @@
 
 import { Badge } from "@/components/ui/badge";
-import { AccountStatusGQL } from "@/pages/users/types" ;
+import { AccountStatusGQL, SpecialityGQL } from "@/types/User";;
 
 export const accountStatusMap: Record<AccountStatusGQL, { label: string; variant?: "default" | "secondary" | "destructive" | "outline" }> = {
   [AccountStatusGQL.ACTIVE]: { label: "Active" },

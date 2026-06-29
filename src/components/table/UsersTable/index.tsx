@@ -10,8 +10,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Card } from "@/components/ui/card";
-import { User } from "@/pages/users/types";
-import  StatusBadge  from "../cells";
+import { User, GetAllUsersArgsType, UserTypeGQL } from '@/types/User';
+import StatusBadge from "../cells";
 import { NameEmailCell } from "../cells/NameEmailCell";
 import { ActionsCell } from "../cells/ActionsCell";
 import { Paginator } from "../Paginator";
@@ -57,7 +57,7 @@ export function UsersTable({ rows }: { rows: User[] }) {
             </TableRow>
           ) : (
             pageRows.map((u) => (
-              <TableRow key={u._id}>
+              <TableRow key={u.id}>
                 <TableCell className="py-4">
                   <NameEmailCell user={u} />
                 </TableCell>
@@ -69,7 +69,7 @@ export function UsersTable({ rows }: { rows: User[] }) {
                   <StatusBadge status={u.accountStatus} />
                 </TableCell>
                 <TableCell className="py-4 text-right">
-                  <ActionsCell userId={u._id} />
+                  <ActionsCell userId={u.id} />
                 </TableCell>
               </TableRow>
             ))

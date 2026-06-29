@@ -17,7 +17,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { CalendarIcon, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
-import { ProfessionalAccreditation, User } from "../pages/users/types";
+import { ProfessionalAccreditation, User } from "@/types/User";
 import * as yup from "yup";
 import { useFormik } from "formik";
 import { useTranslation } from "@refinedev/core";

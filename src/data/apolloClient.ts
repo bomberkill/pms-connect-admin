@@ -42,6 +42,16 @@ const errorLink = onError(({ graphQLErrors, networkError }) => {
 
 export const client = new ApolloClient({
   link: ApolloLink.from([errorLink, authLink, httpLink]), // Links are chained; order matters
-  cache: new InMemoryCache(),
+  cache: new InMemoryCache({
+    typePolicies: {
+      User: {
+        keyFields: ["id"],
+      },
+      AdminUser: {
+        keyFields: ["_id"], // API uses _id for admins
+      },
+      // Add other types as needed
+    },
+  }),
   connectToDevTools: import.meta.env.DEV, // Enable Apollo DevTools in development
 });

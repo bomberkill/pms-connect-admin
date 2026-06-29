@@ -1,7 +1,7 @@
 
 import { Dispatch, SetStateAction } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { AccountStatusGQL } from "@/pages/users/types";
+import { UserTypeGQL, AccountStatusGQL } from "@/types/User";
 
 export type FiltersState = {
   sortBy: "createdAt_desc" | "createdAt_asc";

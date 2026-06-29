@@ -1,6 +1,6 @@
 
 // import Image from "next/image";
-import { User, UserTypeGQL } from "@/pages/users/types";
+import { User, UserTypeGQL, IndividualUser, LegalEntityUser } from "@/types/User";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export function NameEmailCell({ user }: { user: User }) {

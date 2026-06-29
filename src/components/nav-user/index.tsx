@@ -28,7 +28,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { AdminUser } from "@/pages/admins/types"
+import { AdminUser } from "@/types/Admin"
 import { useLogout } from "@refinedev/core"
 import { N } from "react-router/dist/development/register-BkDIKxVz"
 
@@ -51,11 +51,11 @@ const getInitials = (name?: string, email?: string): string => {
 };
 
 
-export function NavUser( {user}: NavUserProps ) {
+export function NavUser({ user }: NavUserProps) {
   const { isMobile } = useSidebar()
 
   const initials = getInitials(user?.name, user?.email);
-  const {mutate: logout } = useLogout(); 
+  const { mutate: logout } = useLogout();
 
   return (
     <SidebarMenu>

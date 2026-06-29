@@ -32,7 +32,7 @@ import {
 // };
 export const NavMain = () => {
   // const { mutate: logout } = useLogout();
-  const { menuItems } = useMenu();
+  const { menuItems, selectedKey } = useMenu();
   const { translate } = useTranslation();
   return (
     <SidebarGroup>
@@ -57,18 +57,30 @@ export const NavMain = () => {
           </SidebarMenuItem>
         </SidebarMenu> */}
         <SidebarMenu>
-          {menuItems.map((item) => (
-            <SidebarMenuItem key={item.label}>
-              <SidebarMenuButton tooltip={item.label}>
-                <NavLink to={item.route ?? "/"}>
-                  <div className="flex items-center gap-2">
+          {menuItems.map((item) => {
+            const isActive = item.key === selectedKey;
+            return (
+              <SidebarMenuItem key={item.key}>
+                <SidebarMenuButton
+                  asChild
+                  tooltip={item.label}
+                  isActive={isActive}
+                  className={`
+                    transition-all duration-200 ease-in-out h-10
+                    ${isActive
+                      ? "bg-indigo-600 text-white shadow-md hover:bg-indigo-500 hover:text-white font-medium"
+                      : "text-slate-400 hover:text-slate-100 hover:bg-white/5"
+                    }
+                  `}
+                >
+                  <NavLink to={item.route ?? "/"}>
                     {item.icon ?? null}
                     <span>{item.label}</span>
-                  </div>
-                </NavLink>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            );
+          })}
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>

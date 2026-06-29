@@ -1,175 +1,235 @@
-import { DataProvider, MetaQuery } from "@refinedev/core";
+import { BaseRecord, DataProvider, DeleteOneParams, MetaQuery } from "@refinedev/core";
 import { client } from "./apolloClient"; // Import your configured Apollo Client
 import {
-  // User queries/mutations
   buildGetAllUsersQuery,
   buildGetUserByIdQuery,
   buildCreateUserMutation,
-  buildUpdateUserByAdminMutation, // Note: This is for the current user, not generic update by ID
+  buildUpdateUserByAdminMutation,
   buildUpdateAccountStatusMutation,
-  // Admin queries/mutations
+  buildAdminGetConnectionsQuery,
+  buildAdminGetFollowersQuery,
+  buildAdminGetFollowingQuery,
+} from "../graphql/queries/users";
+import {
   buildGetAllAdminUsersQuery,
   buildGetAdminUserByIdQuery,
   buildCreateAdminUserMutation,
   buildUpdateAdminUserMutation,
-} from "./graphqlQueries";
+} from "../graphql/queries/admins";
+import {
+  buildAdminGetPostByIdQuery,
+  buildAdminGetPostsQuery,
+  buildAdminRemovePostMutation,
+  buildGetPostsByAuthorQuery,
+} from "../graphql/queries/posts";
+import {
+  buildAdminGetCommentsByPostQuery,
+  buildAdminRemoveCommentMutation,
+} from "../graphql/queries/comments";
+import {
+  buildAdminGetGroupByIdQuery,
+  buildAdminGetGroupJoinRequestsQuery,
+  buildAdminGetGroupMembersQuery,
+  buildAdminGetGroupsQuery,
+} from "../graphql/queries/groups";
+import { buildAdminGetNotificationsQuery } from "../graphql/queries/notifications";
+import { buildAdminGetConnectionRequestsQuery } from "../graphql/queries/connectionRequests";
 
 // Helper function to convert Refine's fields array to a string for GraphQL queries
 const formatFields = (fields?: MetaQuery["fields"]): string | undefined => {
   if (Array.isArray(fields)) {
     return fields.join("\n");
   }
-  // If fields is already a string or undefined, return as is.
-  // Add more complex logic here if meta.fields can be other structures.
   return fields as string | undefined;
 };
-  
+
+// Define Resource Interface for Type Safety
+interface ResourceConfig {
+  getList?: { query: Function; listKey: string; countKey?: string };
+  getOne?: { query: Function; detailKey: string };
+  create?: { mutation: Function; mutationName: string; inputName: string };
+  update?: { mutation: Function; mutationName: string; inputName: string };
+  delete?: { mutation: Function; mutationName: string; inputName?: string };
+}
+
+// Resource Map: Central Configuration for all Resources
+const resourceMap: Record<string, ResourceConfig> = {
+  users: {
+    getList: { query: buildGetAllUsersQuery, listKey: "getAllUsers" },
+    getOne: { query: buildGetUserByIdQuery, detailKey: "getUserById" },
+    create: { mutation: buildCreateUserMutation, mutationName: "createUser", inputName: "createUserInput" },
+    // Update is complex for users due to specific mutations (see update method)
+  },
+  admins: {
+    getList: { query: buildGetAllAdminUsersQuery, listKey: "allAdminUsers" },
+    getOne: { query: buildGetAdminUserByIdQuery, detailKey: "adminUser" },
+    create: { mutation: buildCreateAdminUserMutation, mutationName: "createAdminUser", inputName: "createAdminUserInput" },
+    update: { mutation: buildUpdateAdminUserMutation, mutationName: "updateAdminUser", inputName: "updateAdminUserInput" },
+  },
+  user_posts: {
+    getList: { query: buildGetPostsByAuthorQuery, listKey: "getPostsByAuthor" },
+  },
+  admin_posts: {
+    getList: { query: buildAdminGetPostsQuery, listKey: "adminGetPosts" },
+    getOne: { query: buildAdminGetPostByIdQuery, detailKey: "adminGetPostById" },
+    delete: { mutation: buildAdminRemovePostMutation, mutationName: "adminRemovePost" },
+  },
+  post_comments: {
+    getList: { query: buildAdminGetCommentsByPostQuery, listKey: "adminGetCommentsByPost" },
+    delete: { mutation: buildAdminRemoveCommentMutation, mutationName: "adminRemoveComment" },
+  },
+  admin_groups: {
+    getList: { query: buildAdminGetGroupsQuery, listKey: "adminGetGroups" },
+    getOne: { query: buildAdminGetGroupByIdQuery, detailKey: "adminGetGroupById" },
+  },
+  group_members: {
+    getList: { query: buildAdminGetGroupMembersQuery, listKey: "adminGetGroupMembers" },
+  },
+  admin_group_join_requests: {
+    getList: { query: buildAdminGetGroupJoinRequestsQuery, listKey: "adminGetGroupJoinRequests" },
+  },
+  admin_notifications: {
+    getList: { query: buildAdminGetNotificationsQuery, listKey: "adminGetNotifications" },
+  },
+  admin_connection_requests: {
+    getList: { query: buildAdminGetConnectionRequestsQuery, listKey: "adminGetConnectionRequests" },
+  },
+  admin_user_connections: {
+    getList: { query: buildAdminGetConnectionsQuery, listKey: "adminGetConnections" },
+  },
+  admin_user_followers: {
+    getList: { query: buildAdminGetFollowersQuery, listKey: "adminGetFollowers" },
+  },
+  admin_user_following: {
+    getList: { query: buildAdminGetFollowingQuery, listKey: "adminGetFollowing" },
+  },
+};
 
 export const apolloDataProvider: DataProvider = {
   getApiUrl: () => {
-    // Attempt to get the URI from the Apollo Client's httpLink if possible,
-    // otherwise fallback to the environment variable.
     const link = client.link;
-    // This is a bit hacky and depends on the link structure
     // @ts-expect-error trying to access internal link details
     const httpLinkUri = link?.links?.find(l => l.uri)?.uri || import.meta.env.VITE_GRAPHQL_API_URL;
     return httpLinkUri || "http://localhost:1337/graphql"; // Fallback
   },
 
   getList: async ({ resource, pagination, sorters, filters, meta }) => {
-    let query;
-    let responseDataKey = resource;
+    const config = resourceMap[resource]?.getList;
+    if (!config) {
+      throw new Error(`getList not implemented for resource: ${resource}`);
+    }
+
+    const { query: buildQuery, listKey } = config;
     const variables: any = {};
 
-    // Handle potentially undefined pagination properties
     const current = pagination?.current ?? 1;
-    const pageSize = pagination?.pageSize ?? 10; // Default page size
-    if (pagination) { // Check if pagination object exists
+    const pageSize = pagination?.pageSize ?? 10;
+    if (pagination) {
       variables.skip = (current - 1) * pageSize;
       variables.limit = pageSize;
     }
 
-
-    // TODO: Implement robust mapping for sorters and filters based on your API capabilities.
-    // Example for filters:
+    // TODO: Implement robust mapping for sorters and filters
     filters?.forEach(filter => {
-      if (filter.operator === 'eq') { // Only handle 'eq' for simplicity
+      if (filter.operator === "eq") {
         variables[filter.field] = filter.value;
       }
     });
 
-    if (resource === "users") {
-      query = buildGetAllUsersQuery({ ...meta, fields: formatFields(meta?.fields) });
-      responseDataKey = "getAllUsers"; // Matches the query name in the resolver
-    } else if (resource === "admins") {
-      query = buildGetAllAdminUsersQuery({ ...meta, fields: formatFields(meta?.fields) });
-      responseDataKey = "allAdminUsers";
-    } else {
-      throw new Error(`Unsupported resource for getList: ${resource}`);
-    }
-
+    const query = buildQuery({ ...meta, fields: formatFields(meta?.fields) });
     const { data } = await client.query({ query, variables });
 
-    // TODO: Adapt total count extraction. Your API needs to provide this.
-    // For now, using length of returned data or a placeholder.
-    // If your API returns { allUsers: [...], allUsersCount: N }, you'd use allUsersCount.
-    const total = data[`${responseDataKey}Count`] || data[responseDataKey]?.length || 0;
+    // TODO: Adapt total count extraction.
+    const total = data[`${listKey}Count`] || data[listKey]?.length || 0;
 
     return {
-      data: data[responseDataKey] || [],
+      data: data[listKey] || [],
       total,
     };
   },
 
   getOne: async ({ resource, id, meta }) => {
-    let query;
-    let responseDataKey = resource;
-
-    if (resource === "users") {
-      query = buildGetUserByIdQuery({ ...meta, fields: formatFields(meta?.fields) });
-      responseDataKey = "getUserById";
-    } else if (resource === "admins") {
-      query = buildGetAdminUserByIdQuery({ ...meta, fields: formatFields(meta?.fields) });
-      responseDataKey = "adminUser";
-    } else {
-      throw new Error(`Unsupported resource for getOne: ${resource}`);
+    const config = resourceMap[resource]?.getOne;
+    if (!config) {
+      throw new Error(`getOne not implemented for resource: ${resource}`);
     }
 
+    const { query: buildQuery, detailKey } = config;
+    const query = buildQuery({ ...meta, fields: formatFields(meta?.fields) });
+
     const { data } = await client.query({ query, variables: { id } });
-    return { data: data[responseDataKey] };
+    return { data: data[detailKey] };
   },
 
   create: async ({ resource, variables, meta }) => {
-    let mutation;
-    let mutationName;
-    let inputVariableName;
-
-    if (resource === "users") {
-      mutation = buildCreateUserMutation({ ...meta, fields: formatFields(meta?.fields) });
-      mutationName = "createUser";
-      inputVariableName = "createUserInput";
-    } else if (resource === "admins") {
-      mutation = buildCreateAdminUserMutation({ ...meta, fields: formatFields(meta?.fields) });
-      mutationName = "createAdminUser";
-      inputVariableName = "createAdminUserInput";
-    } else {
-      throw new Error(`Unsupported resource for create: ${resource}`);
+    const config = resourceMap[resource]?.create;
+    if (!config) {
+      throw new Error(`create not implemented for resource: ${resource}`);
     }
 
-    const { data } = await client.mutate({ mutation, variables: { [inputVariableName]: variables } });
+    const { mutation: buildMutation, mutationName, inputName } = config;
+    const mutation = buildMutation({ ...meta, fields: formatFields(meta?.fields) });
+
+    const { data } = await client.mutate({ mutation, variables: { [inputName]: variables } });
     return { data: data[mutationName] };
   },
 
   update: async ({ resource, id, variables, meta }) => {
-    let mutation;
-    let mutationName;
-    let inputVariableName;
-
+    // Special Handling for Users (Specific Mutations)
     if (resource === "users") {
-      // Refine's generic update passes an ID.
-      // 'updateMyProfile' is for the current user and doesn't take an ID.
-      // 'updateAccountStatus' is specific.
-      // For a generic admin update of a user, you'd need a new backend mutation like 'updateUserById'.
-      // This example assumes you might call a specific mutation via 'meta' or handle it in 'custom'.
       if (meta?.operation === "updateAccountStatus") {
-        // This should ideally be handled via a custom call or a more specific Refine action.
-        // Forcing it here for demonstration if 'variables' matches UpdateAccountStatusInput.
-        mutation = buildUpdateAccountStatusMutation({ ...meta, fields: formatFields(meta?.fields) });
-        mutationName = "updateAccountStatus";
-        inputVariableName = "updateAccountStatusInput";
-        // 'id' from Refine is the userId for UpdateAccountStatusInput
+        const mutation = buildUpdateAccountStatusMutation({ ...meta, fields: formatFields(meta?.fields) });
         const { accountStatus } = variables as any;
-        const { data } = await client.mutate({ mutation, variables: { [inputVariableName]: { userId: id, accountStatus } } });
-        return { data: data[mutationName] };
-      } else if (meta?.operation === "updateUserByAdmin") {
-        mutation = buildUpdateUserByAdminMutation({ ...meta, fields: formatFields(meta?.fields) });
-        mutationName = "updateUserByAdmin";
-        inputVariableName = "updateUserInput";
-        // The mutation requires both the user's 'id' and the 'updateUserInput' object.
-        // We construct the variables object to match the mutation signature.
         const { data } = await client.mutate({
           mutation,
-          variables: { id, [inputVariableName]: variables },
+          variables: { updateAccountStatusInput: { userId: id, accountStatus } }
         });
-        return { data: data[mutationName] };
+        return { data: data.updateAccountStatus };
       }
-      throw new Error(`Generic update for resource 'users' needs specific handling. Use 'custom' method or define a suitable backend mutation (e.g., updateUserById).`);
-    } else if (resource === "admins") {
-      mutation = buildUpdateAdminUserMutation({ ...meta, fields: formatFields(meta?.fields) });
-      mutationName = "updateAdminUser";
-      inputVariableName = "updateAdminUserInput";
-    } else {
-      throw new Error(`Unsupported resource for update: ${resource}`);
+      else if (meta?.operation === "updateUserByAdmin") {
+        const mutation = buildUpdateUserByAdminMutation({ ...meta, fields: formatFields(meta?.fields) });
+        // The mutation requires both the user's 'id' and the 'updateUserInput' object.
+        const { data } = await client.mutate({
+          mutation,
+          variables: { id, updateUserInput: variables },
+        });
+        return { data: data.updateUserByAdmin };
+      }
     }
 
-    const { data } = await client.mutate({ mutation, variables: { id, [inputVariableName]: variables } });
-    return { data: data[mutationName] };
+    // Generic Handling using Resource Map
+    const config = resourceMap[resource]?.update;
+    if (config) {
+      const { mutation: buildMutation, mutationName, inputName } = config;
+      const mutation = buildMutation({ ...meta, fields: formatFields(meta?.fields) });
+      const { data } = await client.mutate({ mutation, variables: { id, [inputName]: variables } });
+      return { data: data[mutationName] };
+    }
+
+    throw new Error(`update not implemented or unsupported for resource: ${resource}`);
   },
 
-  deleteOne: async ({ resource, id, variables, meta }) => {
-    // TODO: Implement deleteUser and deleteAdminUser mutations in backend and graphqlQueries.ts
-    console.warn(`deleteOne not implemented for resource: ${resource}. Define backend mutation and frontend builders.`);
-    throw new Error(`deleteOne not implemented for resource: ${resource}`);
+  deleteOne: async <TData extends BaseRecord = BaseRecord, TVariables = {}>(
+    params: DeleteOneParams<TVariables>,
+  ) => {
+    const { resource, id, meta } = params;
+    const config = resourceMap[resource]?.delete;
+    if (!config) {
+      throw new Error(`deleteOne not implemented for resource: ${resource}`);
+    }
+
+    const { mutation: buildMutation, mutationName } = config;
+    const mutation = buildMutation({ ...meta, fields: formatFields(meta?.fields) });
+    const mutationVariables = resource === "post_comments"
+      ? { commentId: id }
+      : { id };
+
+    const { data } = await client.mutate({
+      mutation,
+      variables: mutationVariables,
+    });
+
+    return { data: { id } as TData };
   },
 
   custom: async ({ url, method, headers, payload, meta }) => {
@@ -177,14 +237,14 @@ export const apolloDataProvider: DataProvider = {
       const mutation = buildUpdateAccountStatusMutation({ ...meta, fields: formatFields(meta?.fields) });
       const { data } = await client.mutate({
         mutation,
-        variables: { updateAccountStatusInput: payload }, // payload should be UpdateAccountStatusInput
+        variables: { updateAccountStatusInput: payload },
       });
       return { data: data.updateAccountStatus };
     } else if (url === "updateMyProfile" && method.toLowerCase() === "post") {
       const mutation = buildUpdateUserByAdminMutation({ ...meta, fields: formatFields(meta?.fields) });
       const { data } = await client.mutate({
         mutation,
-        variables: { updateUserInput: payload }, // payload should be UpdateUserInput
+        variables: { updateUserInput: payload },
       });
       return { data: data.updateMyProfile };
     }

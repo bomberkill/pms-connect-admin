@@ -1,6 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import "../src/App.css"
+import "./App.css"
 import "../src/i18n"
 
 import App from "./App";

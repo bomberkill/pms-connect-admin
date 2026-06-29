@@ -1,8 +1,8 @@
 import type { AuthProvider } from "@refinedev/core";
 import { gql } from "@apollo/client";
 import { client } from "./data/apolloClient"; // Import your Apollo Client instance
-import { AdminLoginInput, AdminLoginResponse, VerifyAdminTokenInput } from "./pages/admins/types"; // Import DTO types
-import { buildGetAdminMeQuery } from "./data/graphqlQueries";
+import { AdminLoginInput, AdminLoginResponse, VerifyAdminTokenInput } from "./types/Admin"; // Import DTO types
+import { buildGetAdminMeQuery } from "./graphql/queries/admins";
 
 export const TOKEN_KEY = "refine-auth";
 
@@ -145,7 +145,7 @@ export const authProvider: AuthProvider = {
         // You can customize the fields you want for the identity object
         // For example, if you need an avatar for the UI, ensure 'avatar' is part of ADMIN_USER_FIELDS
         // or pass it explicitly: buildGetAdminMeQuery({ fields: "_id name email avatar roles" })
-        const GET_ADMIN_ME_QUERY = buildGetAdminMeQuery({fields: "_id name email roles"});
+        const GET_ADMIN_ME_QUERY = buildGetAdminMeQuery({ fields: "_id name email roles" });
         const { data } = await client.query({
           query: GET_ADMIN_ME_QUERY,
           fetchPolicy: "network-only", // Good practice to ensure fresh data for identity
